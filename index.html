@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>LinkedIn → Twitter Thread Generator | @rpedroni</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1DA1F2 0%, #0077B5 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+        
+        .input-section, .output-section {
+            padding: 30px;
+        }
+        
+        .input-section {
+            border-right: 1px solid #e1e8ed;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #14171a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .section-title::before {
+            content: "";
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(135deg, #1DA1F2, #0077B5);
+            border-radius: 2px;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 400px;
+            padding: 16px;
+            border: 2px solid #e1e8ed;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 15px;
+            line-height: 1.6;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #1DA1F2;
+        }
+        
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 140px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #1DA1F2, #0077B5);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(29, 161, 242, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f7f9fa;
+            color: #14171a;
+            border: 1px solid #e1e8ed;
+        }
+        
+        .btn-secondary:hover {
+            background: #e1e8ed;
+        }
+        
+        .thread-preview {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .tweet {
+            background: #f7f9fa;
+            border: 1px solid #e1e8ed;
+            border-radius: 12px;
+            padding: 16px;
+            position: relative;
+        }
+        
+        .tweet-number {
+            position: absolute;
+            top: -10px;
+            left: 16px;
+            background: #1DA1F2;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        
+        .tweet-text {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #14171a;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .tweet-meta {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #657786;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .char-count {
+            font-weight: 600;
+        }
+        
+        .char-count.warning {
+            color: #FFAD1F;
+        }
+        
+        .char-count.error {
+            color: #E0245E;
+        }
+        
+        .stats {
+            background: linear-gradient(135deg, #f7f9fa, #e1e8ed);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1DA1F2;
+        }
+        
+        .stat-label {
+            font-size: 13px;
+            color: #657786;
+            margin-top: 4px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #657786;
+        }
+        
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        @media (max-width: 968px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            
+            .input-section {
+                border-right: none;
+                border-bottom: 1px solid #e1e8ed;
+            }
+        }
+        
+        .tips {
+            background: #FFF9E6;
+            border-left: 4px solid #FFAD1F;
+            padding: 16px;
+            margin-top: 20px;
+            border-radius: 8px;
+        }
+        
+        .tips-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #14171a;
+            margin-bottom: 8px;
+        }
+        
+        .tips ul {
+            margin-left: 20px;
+            font-size: 13px;
+            color: #657786;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐦 LinkedIn → Twitter Thread</h1>
+            <p>Converta posts do LinkedIn em threads prontas para o Twitter</p>
+        </div>
+        
+        <div class="content">
+            <div class="input-section">
+                <div class="section-title">LinkedIn Post</div>
+                <textarea id="linkedinInput" placeholder="Cole aqui seu post do LinkedIn...
+
+Exemplo:
+Contratei 3 devs júnior nos últimos 6 meses.
+
+Todo mundo falando que IA vai substituir programador, e eu aqui contratando.
+
+Mas a pergunta que ninguém faz é a certa: [...]"></textarea>
+                
+                <div class="controls">
+                    <button class="btn-primary" onclick="generateThread()">🔄 Gerar Thread</button>
+                    <button class="btn-secondary" onclick="clearAll()">🗑️ Limpar</button>
+                </div>
+                
+                <div class="tips">
+                    <div class="tips-title">💡 Dicas</div>
+                    <ul>
+                        <li>Use parágrafos curtos (melhor para threads)</li>
+                        <li>Cada tweet: max 280 caracteres</li>
+                        <li>Hashtags e @mentions contam nos caracteres</li>
+                        <li>O algoritmo favorece threads de 5-10 tweets</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="output-section">
+                <div class="section-title">Twitter Thread</div>
+                <div id="stats" style="display: none;"></div>
+                <div id="threadPreview"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function generateThread() {
+            const input = document.getElementById('linkedinInput').value.trim();
+            
+            if (!input) {
+                alert('Cole um post do LinkedIn primeiro!');
+                return;
+            }
+            
+            // Split by paragraphs and clean up
+            const paragraphs = input
+                .split('\n\n')
+                .map(p => p.trim())
+                .filter(p => p.length > 0);
+            
+            // Convert paragraphs to tweets (split long ones)
+            const tweets = [];
+            
+            paragraphs.forEach(para => {
+                if (para.length <= 280) {
+                    tweets.push(para);
+                } else {
+                    // Split long paragraphs by sentences
+                    const sentences = para.split(/(?<=[.!?])\s+/);
+                    let currentTweet = '';
+                    
+                    sentences.forEach(sentence => {
+                        if ((currentTweet + sentence).length <= 280) {
+                            currentTweet += (currentTweet ? ' ' : '') + sentence;
+                        } else {
+                            if (currentTweet) tweets.push(currentTweet);
+                            currentTweet = sentence;
+                        }
+                    });
+                    
+                    if (currentTweet) tweets.push(currentTweet);
+                }
+            });
+            
+            renderThread(tweets);
+        }
+        
+        function renderThread(tweets) {
+            const preview = document.getElementById('threadPreview');
+            const stats = document.getElementById('stats');
+            
+            // Calculate stats
+            const totalChars = tweets.reduce((sum, t) => sum + t.length, 0);
+            const avgChars = Math.round(totalChars / tweets.length);
+            
+            // Show stats
+            stats.style.display = 'block';
+            stats.innerHTML = `
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-value">${tweets.length}</div>
+                        <div class="stat-label">Tweets</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">${avgChars}</div>
+                        <div class="stat-label">Média (caracteres)</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">${Math.max(...tweets.map(t => t.length))}</div>
+                        <div class="stat-label">Maior tweet</div>
+                    </div>
+                </div>
+            `;
+            
+            // Render tweets
+            preview.innerHTML = tweets.map((tweet, i) => {
+                const charCount = tweet.length;
+                let charClass = '';
+                if (charCount > 260) charClass = 'warning';
+                if (charCount > 280) charClass = 'error';
+                
+                return `
+                    <div class="tweet">
+                        <div class="tweet-number">${i + 1}</div>
+                        <div class="tweet-text">${escapeHtml(tweet)}</div>
+                        <div class="tweet-meta">
+                            <span class="char-count ${charClass}">${charCount}/280</span>
+                            <button class="btn-secondary" style="padding: 6px 12px; font-size: 13px;" onclick="copyTweet(${i})">📋 Copiar</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Store tweets in memory for copying
+            window.currentThread = tweets;
+        }
+        
+        function copyTweet(index) {
+            const tweet = window.currentThread[index];
+            navigator.clipboard.writeText(tweet).then(() => {
+                alert(`Tweet ${index + 1} copiado!`);
+            });
+        }
+        
+        function clearAll() {
+            document.getElementById('linkedinInput').value = '';
+            document.getElementById('threadPreview').innerHTML = `
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M23.643 4.937c-.835.37-1.732.62-2.675.733.962-.576 1.7-1.49 2.048-2.578-.9.534-1.897.922-2.958 1.13-.85-.904-2.06-1.47-3.4-1.47-2.572 0-4.658 2.086-4.658 4.66 0 .364.042.718.12 1.06-3.873-.195-7.304-2.05-9.602-4.868-.4.69-.63 1.49-.63 2.342 0 1.616.823 3.043 2.072 3.878-.764-.025-1.482-.234-2.11-.583v.06c0 2.257 1.605 4.14 3.737 4.568-.392.106-.803.162-1.227.162-.3 0-.593-.028-.877-.082.593 1.85 2.313 3.198 4.352 3.234-1.595 1.25-3.604 1.995-5.786 1.995-.376 0-.747-.022-1.112-.065 2.062 1.323 4.51 2.093 7.14 2.093 8.57 0 13.255-7.098 13.255-13.254 0-.2-.005-.402-.014-.602.91-.658 1.7-1.477 2.323-2.41z"/>
+                    </svg>
+                    <p>Cole um post do LinkedIn para gerar uma thread</p>
+                </div>
+            `;
+            document.getElementById('stats').style.display = 'none';
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Initialize with empty state
+        clearAll();
+    </script>
+</body>
+</html>
